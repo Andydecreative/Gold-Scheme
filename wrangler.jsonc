@@ -1,0 +1,123 @@
+// Wrangler configuration for the Gold Savings platform.
+//
+// Environments:
+//   (top level)  = LOCAL DEVELOPMENT. `vite dev` simulates D1/R2/KV/Queues locally, so the IDs below are
+//                  placeholders and never touch real Cloudflare resources.
+//   env.staging  = pre-production, its OWN D1 database, R2 bucket, KV namespace and queue.
+//   env.production = live, its OWN resources.
+//
+// Wrangler does NOT inherit bindings, vars or queues into named environments, so each is declared in full.
+// That is intentional: it makes it impossible for staging/production to silently share a database.
+//
+// Replace every REPLACE_WITH_* value after creating the resources (see README, "Cloudflare setup").
+// Secrets are NEVER stored here. Use `wrangler secret put`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gold-savings",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Static SPA. Only /api/* runs the Worker first; every other path is served from assets,
+  // with unknown paths falling back to index.html so React Router can handle them.
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // ---------- LOCAL DEVELOPMENT ----------
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_ORIGIN": "http://localhost:5173",
+    "AUTH_PROVIDER": "mock", // mock OTP provider: allowed ONLY when ENVIRONMENT=development
+    // Cloudflare's published always-pass Turnstile TEST site key. Development only.
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gold-savings-dev",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-dev-private" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
+  "queues": {
+    "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-dev" }],
+    "consumers": [
+      {
+        "queue": "gold-notifications-dev",
+        "max_batch_size": 10,
+        "max_retries": 5,
+        "dead_letter_queue": "gold-notifications-dev-dlq"
+      }
+    ]
+  },
+
+  "env": {
+    // ---------- STAGING ----------
+    "staging": {
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_ORIGIN": "https://REPLACE_WITH_STAGING_HOSTNAME",
+        "AUTH_PROVIDER": "sms",
+        "TURNSTILE_SITE_KEY": "REPLACE_WITH_STAGING_TURNSTILE_SITE_KEY"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "gold-savings-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-staging-private" }],
+      "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_STAGING_KV_ID" }],
+      "queues": {
+        "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-staging" }],
+        "consumers": [
+          {
+            "queue": "gold-notifications-staging",
+            "max_batch_size": 10,
+            "max_retries": 5,
+            "dead_letter_queue": "gold-notifications-staging-dlq"
+          }
+        ]
+      }
+    },
+
+    // ---------- PRODUCTION ----------
+    "production": {
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_ORIGIN": "https://REPLACE_WITH_PRODUCTION_HOSTNAME",
+        "AUTH_PROVIDER": "sms",
+        "TURNSTILE_SITE_KEY": "REPLACE_WITH_PRODUCTION_TURNSTILE_SITE_KEY"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "gold-savings-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-production-private" }],
+      "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_PRODUCTION_KV_ID" }],
+      "queues": {
+        "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-production" }],
+        "consumers": [
+          {
+            "queue": "gold-notifications-production",
+            "max_batch_size": 10,
+            "max_retries": 5,
+            "dead_letter_queue": "gold-notifications-production-dlq"
+          }
+        ]
+      }
+    }
+  }
+}

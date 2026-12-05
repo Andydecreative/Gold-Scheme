@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Palette from the brief. `gold-deep` is a darker derivative used ONLY for gold-coloured text on light
+   backgrounds, because #C5A46D on ivory is below WCAG AA contrast. */
+@theme {
+  --color-gold: #C5A46D;
+  --color-gold-deep: #7A5C26;
+  --color-charcoal: #202020;
+  --color-ivory: #F8F5EF;
+  --color-beige: #E9DFC9;
+
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-ivory font-sans text-charcoal antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  h1, h2, h3 { @apply font-serif font-medium tracking-tight; }
+  :focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: 3px; }
+  ::selection { background: var(--color-beige); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+}
+
+/* Financial figures: aligned digits. */
+.figure { font-variant-numeric: tabular-nums lining-nums; }

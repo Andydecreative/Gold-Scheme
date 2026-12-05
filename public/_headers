@@ -1,0 +1,10 @@
+# Applied by Workers Static Assets to the SPA. Tighten/extend per milestone:
+#  - Milestone 2: add https://challenges.cloudflare.com (script-src, frame-src) for Turnstile
+#  - Milestone 5: add https://checkout.razorpay.com (script-src, frame-src) and https://api.razorpay.com (connect-src)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
