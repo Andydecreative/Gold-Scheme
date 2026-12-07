@@ -9,7 +9,9 @@ export interface Env {
   // Variables (wrangler.jsonc "vars")
   ENVIRONMENT: 'development' | 'staging' | 'production';
   APP_ORIGIN: string;
-  AUTH_PROVIDER: 'mock' | 'sms';
+  AUTH_PROVIDER: 'mock' | 'sms' | 'test';
+  TEST_CUSTOMER_MOBILE?: string;
+  TEST_CUSTOMER_OTP?: string;
   TURNSTILE_SITE_KEY: string;
 
   // Bindings
