@@ -34,11 +34,11 @@ function Header() {
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>
           ))}
-          <ButtonLink to="/login" variant="secondary">Customer login</ButtonLink>
+          <ButtonLink to="/login" variant="onDark">Customer login</ButtonLink>
         </nav>
         <button
           type="button"
-          className="rounded-sm p-2 lg:hidden"
+          className="rounded-sm p-2 text-ivory lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
