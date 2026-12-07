@@ -1,42 +1,18 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, Calculator, Coins } from 'lucide-react';
 import { schemes } from '../data/schemes';
-import { Editable } from '../components/Editable';
 import { PageHeader, Section } from '../components/Section';
 import { usePageTitle } from '../lib/usePageTitle';
-
-export default function SchemesPage() {
-  usePageTitle('Gold savings schemes');
-  return (
-    <>
-      <PageHeader
-        title="Gold savings schemes"
-        intro="Two scheme types, each available in 22K or 24K gold. Amounts, durations and terms are set by the business per scheme."
-      />
-      <Section>
-        <div className="space-y-14">
-          {schemes.map((s) => (
-            <article key={s.slug} className="grid gap-8 border-t border-beige pt-10 lg:grid-cols-[1fr_1fr]">
-              <div>
-                <p className="text-sm text-gold-deep">{s.kind} scheme</p>
-                <h2 className="mt-1 text-3xl">{s.name}</h2>
-                <p className="mt-4 max-w-md text-charcoal/75">{s.summary}</p>
-                <Link to={`/schemes/${s.slug}`} className="mt-6 inline-flex items-center gap-2 font-medium text-gold-deep underline-offset-4 hover:underline">
-                  View scheme details <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              </div>
-              <dl className="divide-y divide-beige border-y border-beige text-[0.95rem]">
-                {s.keyTerms.map((t) => (
-                  <div key={t.label} className="flex justify-between gap-4 py-2.5">
-                    <dt className="text-charcoal/65">{t.label}</dt>
-                    <dd className="text-right"><Editable value={t.value} /></dd>
-                  </div>
-                ))}
-              </dl>
-            </article>
-          ))}
-        </div>
-      </Section>
-    </>
-  );
+const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+function SavingsIllustrator() {
+ const [monthly,setMonthly]=useState('5000'); const [months,setMonths]=useState('10'); const [rate,setRate]=useState('10000');
+ const estimate=useMemo(()=>{const a=Number(monthly),n=Number(months),r=Number(rate);if(![a,n,r].every(Number.isFinite)||a<=0||n<=0||r<=0)return null;const total=Math.round(a)*Math.round(n);return {total,grams:Math.floor(total/r*1000)/1000};},[monthly,months,rate]);
+ const input='mt-2 w-full rounded-sm border border-green/25 bg-white px-4 py-3 text-charcoal outline-none focus:border-gold-deep';
+ return <div className="grid gap-8 border border-gold/35 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[0.85fr_1.15fr]"><div><div className="flex items-center gap-2 text-green"><Calculator size={19}/><p className="text-xs font-semibold uppercase tracking-[0.2em]">Savings calculator</p></div><h2 className="mt-3 text-3xl">See your savings take shape.</h2><p className="mt-3 text-sm text-charcoal/65">Adjust the example contribution, duration and gold rate to understand the calculation.</p><div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1"><label className="text-sm font-medium">Contribution per month (₹)<input className={input} type="number" min="1" step="100" value={monthly} onChange={e=>setMonthly(e.target.value)}/></label><label className="text-sm font-medium">Number of contributions<input className={input} type="number" min="1" max="120" value={months} onChange={e=>setMonths(e.target.value)}/></label><label className="text-sm font-medium sm:col-span-2 lg:col-span-1">Example gold rate per gram (₹)<input className={input} type="number" min="1" step="100" value={rate} onChange={e=>setRate(e.target.value)}/></label></div></div>
+ <div className="flex flex-col justify-center bg-green-deep p-6 text-ivory sm:p-8"><div className="flex items-center gap-2 text-gold"><Coins size={20}/><p className="text-xs font-semibold uppercase tracking-[0.2em]">Illustrative estimate</p></div>{estimate?<><p className="mt-6 text-sm text-ivory/65">Total contributions</p><p className="figure mt-1 font-serif text-4xl text-ivory">{money(estimate.total)}</p><div className="my-6 border-t border-ivory/15"/><p className="text-sm text-ivory/65">Estimated gold quantity at the example rate</p><p className="figure mt-1 font-serif text-5xl text-gold">{estimate.grams.toFixed(3)} <span className="text-xl">g</span></p></>:<p className="mt-6 text-ivory/80">Enter positive amounts, a duration and a rate to see an estimate.</p>}<p className="mt-6 text-xs leading-relaxed text-ivory/60">Illustration only — not a live gold quote or a promise of gold quantity, bonus, return or maturity value. Actual credits depend on approved scheme terms and the transaction rate when each payment is confirmed.</p></div></div>;
+}
+export default function SchemesPage(){
+ usePageTitle('Gold savings schemes');
+ return <><PageHeader title="Choose a way to save in gold" intro="Explore the provisional Fixed Monthly and Flexi Gold scheme structures. Final amounts, durations, benefits and conditions will be published after approval by Sri Adhilakshmi Jewellers."/><Section><div className="grid gap-6 lg:grid-cols-2">{schemes.map((s,i)=><article key={s.slug} className="flex flex-col border border-gold/35 bg-white"><div className="bg-green-deep p-7 text-ivory sm:p-8"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">{i===0?'A regular rhythm':'Flexible contributions'}</p><h2 className="mt-3 text-3xl text-ivory">{s.name}</h2><p className="mt-3 text-ivory/75">{s.summary}</p></div><div className="flex flex-1 flex-col p-7 sm:p-8"><ul className="space-y-3 text-sm text-charcoal/75">{s.keyTerms.slice(0,4).map(t=><li key={t.label} className="flex items-start gap-2"><Check size={17} className="mt-0.5 shrink-0 text-gold-deep"/><span><strong className="font-medium text-charcoal">{t.label}:</strong> {t.value}</span></li>)}</ul><Link to={`/schemes/${s.slug}`} className="mt-7 inline-flex items-center gap-2 font-medium text-green underline decoration-gold underline-offset-4">Explore this scheme <ArrowRight size={17}/></Link></div></article>)}</div></Section><Section tone="white"><SavingsIllustrator/></Section><Section tone="green"><div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center"><div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">Two purities, separate records</p><h2 className="mt-3 text-3xl text-ivory">Choose 22K or 24K</h2><p className="mt-3 max-w-2xl text-ivory/75">The scheme selected will define its eligible purity. 22K and 24K balances are maintained separately and are not automatically combined or converted.</p></div><Link to="/faq" className="inline-flex items-center gap-2 font-medium text-gold underline underline-offset-4">Read common questions <ArrowRight size={17}/></Link></div></Section></>;
 }

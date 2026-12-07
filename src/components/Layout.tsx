@@ -24,21 +24,21 @@ function Header() {
   useEffect(() => setOpen(false), [pathname]);
 
   const link = ({ isActive }: { isActive: boolean }) =>
-    `py-2 text-[0.95rem] transition-colors hover:text-gold-deep ${isActive ? 'text-gold-deep' : 'text-charcoal'}`;
+    `py-2 text-[0.95rem] transition-colors hover:text-gold ${isActive ? 'text-gold' : 'text-ivory/90'}`;
 
   return (
-    <header className="border-b border-beige bg-ivory">
+    <header className="border-b border-gold/25 bg-green-deep">
       <Container className="flex h-20 items-center justify-between">
-        <Wordmark />
+        <Wordmark onDark />
         <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>
           ))}
-          <ButtonLink to="/login" variant="secondary">Customer login</ButtonLink>
+          <ButtonLink to="/login" variant="onDark">Customer login</ButtonLink>
         </nav>
         <button
           type="button"
-          className="rounded-sm p-2 lg:hidden"
+          className="rounded-sm p-2 text-ivory lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -48,7 +48,7 @@ function Header() {
         </button>
       </Container>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-beige bg-ivory lg:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-gold/25 bg-green-deep text-ivory lg:hidden">
           <Container className="flex flex-col gap-1 py-4">
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} className={(s) => `${link(s)} py-3 text-lg`}>{n.label}</NavLink>
@@ -66,7 +66,7 @@ function Footer() {
   const col = 'space-y-2 text-[0.95rem] text-ivory/75';
   const a = 'transition-colors hover:text-gold';
   return (
-    <footer className="bg-charcoal text-ivory">
+    <footer className="bg-green-deep text-ivory">
       <Container className="grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
           <Wordmark onDark />
