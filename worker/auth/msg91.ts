@@ -24,7 +24,7 @@ export async function sendMsg91Otp(env: Env, mobileE164: string): Promise<string
     body: JSON.stringify({}),
     signal: AbortSignal.timeout(10_000),
   });
-  const result = await response.json() as Promise<Msg91Result>;
+  const result = await response.json() as Msg91Result;
   if (!response.ok || result.type !== 'success' || !result.request_id) {
     throw new Error('MSG91 OTP request failed');
   }
