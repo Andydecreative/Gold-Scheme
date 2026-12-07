@@ -179,6 +179,23 @@ function cookieValue(request: Request, name: string): string | null {
   return null;
 }
 
+export async function currentCustomer(request: Request, env: Env, requestId: string): Promise<Response> {
+  if (!env.SESSION_SECRET) return errorResponse(503, 'auth_unavailable', 'Sign-in is temporarily unavailable.', requestId);
+  const rawSession = cookieValue(request, '__Host-gold_session');
+  if (!rawSession) return errorResponse(401, 'unauthorized', 'Sign in required.', requestId);
+  const tokenHash = await hmac(rawSession, env.SESSION_SECRET);
+  const session = await env.DB.prepare(`
+    SELECT u.id, u.role, u.status, s.expires_at
+      FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ?
+  `).bind(tokenHash, new Date().toISOString()).first<{ id: string; role: string; status: string; expires_at: string }>();
+  if (!session || session.status !== 'ACTIVE' || session.role !== 'CUSTOMER') {
+    return errorResponse(401, 'unauthorized', 'Sign in required.', requestId);
+  }
+  const csrfToken = await hmac(rawSession + '|csrf', env.SESSION_SECRET);
+  return json({ ok: true, user: { id: session.id, role: session.role }, csrfToken, expiresAt: session.expires_at });
+}
+
 export async function logoutCustomer(request: Request, env: Env, requestId: string): Promise<Response> {
   const rawSession = cookieValue(request, '__Host-gold_session');
   const csrfToken = request.headers.get('X-CSRF-Token');
