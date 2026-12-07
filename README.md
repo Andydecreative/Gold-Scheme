@@ -95,3 +95,16 @@ All placeholders are in `src/config/site.ts`, `src/data/*.ts` and the page copy,
 ## Roadmap
 M2 auth + RBAC · M3 schemes + rates · M4 dashboards + profile · M5 payments + gold engine + ledger ·
 M6 redemption, receipts, notifications, reports · M7 security/reconciliation testing + go-live.
+
+## Local customer login demo (development only)
+
+The local Wrangler/Vite development configuration uses `AUTH_PROVIDER=mock`. This mode is hard-gated to `ENVIRONMENT=development`; the Worker refuses to start API requests with the mock provider in staging or production.
+
+1. Apply the local D1 migration: `npm run db:migrate:local`.
+2. Seed the disposable demo customer: `npx wrangler d1 execute gold-savings-dev --local --file=scripts/seed-dev-customer.sql`.
+3. Start the app using the repository's local development command.
+4. Request an OTP for `+919999999999` using `POST /api/auth/otp/request`.
+5. Verify the returned challenge using OTP `123456` at `POST /api/auth/otp/verify`.
+6. Check the session using `GET /api/auth/me`; logout with `POST /api/auth/logout` and the returned CSRF token.
+
+The mock OTP is fixed and intentionally visible only in development responses. The local-only seed creates a fictional customer with no real personal data. Never run this seed against staging or production. Mock authentication bypasses Turnstile and MSG91 only in local development. No real SMS is sent, and this mode is not suitable for customer acceptance testing or public hosting.
