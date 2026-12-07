@@ -70,7 +70,7 @@ export async function requestCustomerOtp(request: Request, env: Env, requestId: 
   const mobileHash = await sha256(body.mobile);
   const recent = await env.DB.prepare(`
     SELECT COUNT(*) AS total FROM otp_challenges
-     WHERE created_at >= datetime('now', '-1 hour')
+     WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour')
        AND (mobile_e164 = ? OR request_ip_hash = ?)
   `).bind(body.mobile, ipHash).first<{ total: number }>();
   if ((recent?.total ?? 0) >= 5) {
@@ -157,9 +157,9 @@ export async function verifyCustomerOtp(request: Request, env: Env, requestId: s
   }
 
   const rawSession = randomToken();
-  const tokenHash = await sha256(rawSession);
+  const tokenHash = await hmac(rawSession, env.SESSION_SECRET);
   const csrfToken = randomToken(24);
-  const csrfHash = await sha256(csrfToken);
+  const csrfHash = await hmac(csrfToken, env.SESSION_SECRET);
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 86_400_000).toISOString();
   await env.DB.prepare(`
     INSERT INTO sessions (token_hash, user_id, csrf_secret, expires_at)
