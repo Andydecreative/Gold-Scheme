@@ -46,7 +46,7 @@ async function verifyTurnstile(token: unknown, request: Request, env: Env): Prom
     method: 'POST', body: form, signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) return false;
-  const result = await response.json() as Promise<{ success?: boolean; hostname?: string }>;
+  const result = await response.json() as { success?: boolean; hostname?: string };
   const expectedHost = new URL(env.APP_ORIGIN).hostname;\n  return result.success === true && result.hostname === expectedHost;
 }
 
