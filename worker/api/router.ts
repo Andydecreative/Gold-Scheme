@@ -56,7 +56,9 @@ routes.set('POST /api/admin/auth/login', ({ requestId }) =>
 
 function configProblem(env: Env): string | null {
   if (env.AUTH_PROVIDER === 'mock' && env.ENVIRONMENT !== 'development') return 'mock authentication provider is not permitted outside development';
-  if (env.ENVIRONMENT !== 'development' && env.AUTH_PROVIDER !== 'sms') return 'a production SMS provider must be configured';
+  if (env.AUTH_PROVIDER === 'test' && (env.ENVIRONMENT !== 'staging' || !env.TEST_CUSTOMER_MOBILE || !env.TEST_CUSTOMER_OTP)) return 'fixed OTP authentication is permitted only on configured staging';
+  if (env.ENVIRONMENT === 'production' && env.AUTH_PROVIDER !== 'sms') return 'production requires the SMS provider';
+  if (env.ENVIRONMENT === 'staging' && env.AUTH_PROVIDER !== 'sms' && env.AUTH_PROVIDER !== 'test') return 'staging requires SMS or explicitly configured fixed test authentication';
   return null;
 }
 function withCors(response: Response, origin: string | null): Response {
