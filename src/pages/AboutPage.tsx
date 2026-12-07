@@ -1,5 +1,4 @@
 import { siteConfig } from '../config/site';
-import { Editable } from '../components/Editable';
 import { PageHeader, Prose, Section } from '../components/Section';
 import { usePageTitle } from '../lib/usePageTitle';
 
@@ -44,7 +43,7 @@ export default function AboutPage() {
             Experience the blend of tradition, elegance and quality at Sri Adhilakshmi Jewellers. We look forward to
             welcoming you.
           </p>
-          <p><Editable value={siteConfig.contact.address} /></p>
+          <ul className="list-disc space-y-2 pl-6">{siteConfig.contact.locations.map((location) => <li key={location.name}><strong>{location.name}:</strong> {location.address}</li>)}</ul>
         </Prose>
       </Section>
     </>
