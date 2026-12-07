@@ -1,0 +1,68 @@
+name: Backend verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - "migrations/**"
+      - "tests/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig*.json"
+      - ".github/workflows/backend-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - "migrations/**"
+      - "tests/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig*.json"
+      - ".github/workflows/backend-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Worker and D1 schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check D1 migration and financial integrity constraints
+        run: python tests/migration_check.py
+
+      - name: Type-check frontend and Worker
+        run: npm run typecheck
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build Worker and application
+        run: npm run build
