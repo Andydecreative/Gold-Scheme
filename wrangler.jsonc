@@ -1,16 +1,12 @@
 // Wrangler configuration for the Gold Savings platform.
 //
 // Environments:
-//   (top level)  = LOCAL DEVELOPMENT. `vite dev` simulates D1/R2/KV/Queues locally, so the IDs below are
-//                  placeholders and never touch real Cloudflare resources.
-//   env.staging  = pre-production, its OWN D1 database, R2 bucket, KV namespace and queue.
-//   env.production = live, its OWN resources.
+//   (top level)  = LOCAL DEVELOPMENT with simulated resources.
+//   env.staging  = isolated pre-production resources; never shares data with production.
+//   env.production = live resources; configure only after production provisioning.
 //
-// Wrangler does NOT inherit bindings, vars or queues into named environments, so each is declared in full.
-// That is intentional: it makes it impossible for staging/production to silently share a database.
-//
-// Replace every REPLACE_WITH_* value after creating the resources (see README, "Cloudflare setup").
-// Secrets are NEVER stored here. Use `wrangler secret put`.
+// Wrangler does not inherit bindings, vars or queues into named environments, so each is declared in full.
+// Secrets are NEVER stored here. Add them as Cloudflare Worker secrets.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gold-savings",
@@ -18,79 +14,62 @@
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-
-  // Static SPA. Only /api/* runs the Worker first; every other path is served from assets,
-  // with unknown paths falling back to index.html so React Router can handle them.
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-
-  // ---------- LOCAL DEVELOPMENT ----------
   "vars": {
     "ENVIRONMENT": "development",
     "APP_ORIGIN": "http://localhost:5173",
-    "AUTH_PROVIDER": "mock", // mock OTP provider: allowed ONLY when ENVIRONMENT=development
-    // Cloudflare's published always-pass Turnstile TEST site key. Development only.
+    "AUTH_PROVIDER": "mock",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "gold-savings-dev",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "gold-savings-dev",
+    "database_id": "00000000-0000-0000-0000-000000000000",
+    "migrations_dir": "migrations"
+  }],
   "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-dev-private" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
   "queues": {
     "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-dev" }],
-    "consumers": [
-      {
-        "queue": "gold-notifications-dev",
-        "max_batch_size": 10,
-        "max_retries": 5,
-        "dead_letter_queue": "gold-notifications-dev-dlq"
-      }
-    ]
+    "consumers": [{
+      "queue": "gold-notifications-dev",
+      "max_batch_size": 10,
+      "max_retries": 5,
+      "dead_letter_queue": "gold-notifications-dev-dlq"
+    }]
   },
-
   "env": {
-    // ---------- STAGING ----------
     "staging": {
+      "name": "gold-scheme-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "APP_ORIGIN": "https://REPLACE_WITH_STAGING_HOSTNAME",
+        "APP_ORIGIN": "https://gold-scheme-staging.studio-andydecreative.workers.dev",
         "AUTH_PROVIDER": "test",
-        "TEST_CUSTOMER_MOBILE": "REPLACE_WITH_TEST_CUSTOMER_E164",
-        "TURNSTILE_SITE_KEY": "REPLACE_WITH_STAGING_TURNSTILE_SITE_KEY"
+        "TEST_CUSTOMER_MOBILE": "+919985632260",
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
       },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "gold-savings-staging",
-          "database_id": "REPLACE_WITH_STAGING_D1_ID",
-          "migrations_dir": "migrations"
-        }
-      ],
+      "d1_databases": [{
+        "binding": "DB",
+        "database_name": "gold-savings-staging",
+        "database_id": "c77ba4b1-81fc-4250-b299-e2144e095cbe",
+        "migrations_dir": "migrations"
+      }],
       "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-staging-private" }],
-      "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_STAGING_KV_ID" }],
+      "kv_namespaces": [{ "binding": "CACHE", "id": "bb7f67468f664eba88d717943ed29a13" }],
       "queues": {
         "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-staging" }],
-        "consumers": [
-          {
-            "queue": "gold-notifications-staging",
-            "max_batch_size": 10,
-            "max_retries": 5,
-            "dead_letter_queue": "gold-notifications-staging-dlq"
-          }
-        ]
+        "consumers": [{
+          "queue": "gold-notifications-staging",
+          "max_batch_size": 10,
+          "max_retries": 5,
+          "dead_letter_queue": "gold-notifications-staging-dlq"
+        }]
       }
     },
-
-    // ---------- PRODUCTION ----------
     "production": {
       "vars": {
         "ENVIRONMENT": "production",
@@ -98,26 +77,22 @@
         "AUTH_PROVIDER": "sms",
         "TURNSTILE_SITE_KEY": "REPLACE_WITH_PRODUCTION_TURNSTILE_SITE_KEY"
       },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "gold-savings-production",
-          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
-          "migrations_dir": "migrations"
-        }
-      ],
+      "d1_databases": [{
+        "binding": "DB",
+        "database_name": "gold-savings-production",
+        "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+        "migrations_dir": "migrations"
+      }],
       "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "gold-savings-production-private" }],
       "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_PRODUCTION_KV_ID" }],
       "queues": {
         "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "gold-notifications-production" }],
-        "consumers": [
-          {
-            "queue": "gold-notifications-production",
-            "max_batch_size": 10,
-            "max_retries": 5,
-            "dead_letter_queue": "gold-notifications-production-dlq"
-          }
-        ]
+        "consumers": [{
+          "queue": "gold-notifications-production",
+          "max_batch_size": 10,
+          "max_retries": 5,
+          "dead_letter_queue": "gold-notifications-production-dlq"
+        }]
       }
     }
   }
