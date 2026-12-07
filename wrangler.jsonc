@@ -63,7 +63,8 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "APP_ORIGIN": "https://REPLACE_WITH_STAGING_HOSTNAME",
-        "AUTH_PROVIDER": "sms",
+        "AUTH_PROVIDER": "test",
+        "TEST_CUSTOMER_MOBILE": "REPLACE_WITH_TEST_CUSTOMER_E164",
         "TURNSTILE_SITE_KEY": "REPLACE_WITH_STAGING_TURNSTILE_SITE_KEY"
       },
       "d1_databases": [
