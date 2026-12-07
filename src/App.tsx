@@ -7,11 +7,11 @@ import SchemeDetailPage from './pages/SchemeDetailPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import FaqPage from './pages/FaqPage';
 import ContactPage from './pages/ContactPage';
+import DemoCustomerPage from './pages/DemoCustomerPage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { AdminLoginPage, CustomerLoginPage } from './pages/LoginPages';
 import NotFoundPage from './pages/NotFoundPage';
 
-// Customer portal (/portal/*) and admin portal (/admin/*) routes are added in Milestones 2 and 4.
 export default function App() {
   return (
     <Routes>
@@ -26,6 +26,7 @@ export default function App() {
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="login" element={<CustomerLoginPage />} />
+        <Route path="demo-account" element={<DemoCustomerPage />} />
         <Route path="admin/login" element={<AdminLoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

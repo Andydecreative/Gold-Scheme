@@ -21,11 +21,11 @@ function Shell({ title, note, children }: { title: string; note: string; childre
 
 const input = 'mt-1.5 w-full rounded-sm border border-charcoal/30 bg-white px-3 py-3 text-lg disabled:cursor-not-allowed disabled:bg-beige/40 disabled:text-charcoal/50';
 
-/** Placeholder entry point. Production authentication (OTP, sessions, Turnstile) arrives in Milestone 2. */
+/** Customer sign-in is reserved for the production OTP flow; public demo is read-only. */
 export function CustomerLoginPage() {
   usePageTitle('Customer login');
   return (
-    <Shell title="Customer login" note="Login is not available yet. Mobile OTP sign-in will be enabled here once the platform goes live.">
+    <Shell title="Customer login" note="Secure mobile OTP sign-in is being prepared. It will be enabled after the customer authentication service is configured.">
       <fieldset disabled className="mt-8">
         <label htmlFor="mobile" className="text-sm text-charcoal/70">Mobile number</label>
         <div className="flex gap-2">
@@ -34,6 +34,11 @@ export function CustomerLoginPage() {
         </div>
         <button type="button" className="mt-6 w-full cursor-not-allowed rounded-sm bg-beige px-6 py-3 font-medium text-charcoal/50">Send OTP</button>
       </fieldset>
+      <div className="mt-8 rounded-sm border border-gold/40 bg-white p-5">
+        <p className="font-serif text-xl text-green-deep">Explore a demo customer account</p>
+        <p className="mt-2 text-sm leading-6 text-charcoal/65">Preview a sample customer dashboard using fictional information. No sign-in is required.</p>
+        <Link to="/demo-account" className="mt-4 inline-flex w-full items-center justify-center rounded-sm bg-green-deep px-5 py-3 text-sm font-medium text-ivory transition-colors hover:bg-green">View demo account</Link>
+      </div>
       <p className="mt-8 text-[0.95rem] text-charcoal/70">
         Need help? <Link to="/contact" className="font-medium text-gold-deep underline underline-offset-4">Contact {siteConfig.brandName}</Link>.
       </p>
