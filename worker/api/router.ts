@@ -1,5 +1,5 @@
 import type { Env } from '../types';
-import { errorResponse, json } from '../lib/http';
+import { errorResponse, json } from '../lib/http';\nimport { currentCustomer, logoutCustomer, requestCustomerOtp, verifyCustomerOtp } from '../auth/customer';
 
 export interface RequestContext {
   request: Request;
@@ -74,7 +74,7 @@ routes.set('GET /api/public/rates', publicRates);
 // Authentication remains disabled until SMS delivery, OTP abuse controls and session security are configured.
 const notImplemented: Handler = ({ requestId }) =>
   errorResponse(501, 'not_implemented', 'This endpoint is not available yet.', requestId);
-routes.set('POST /api/auth/otp/request', notImplemented);
+routes.set('GET /api/auth/me', ({ request, env, requestId }) => currentCustomer(request, env, requestId));\nroutes.set('POST /api/auth/otp/request', notImplemented);
 routes.set('POST /api/auth/otp/verify', notImplemented);
 routes.set('POST /api/auth/logout', notImplemented);
 routes.set('POST /api/admin/auth/login', notImplemented);
@@ -101,7 +101,7 @@ export async function handleApi(request: Request, env: Env, ctx: ExecutionContex
       ? errorResponse(405, 'method_not_allowed', 'Method not allowed.', requestId)
       : errorResponse(404, 'not_found', 'Not found.', requestId);
   }
-  try { return await handler({ request, env, ctx, url, requestId }); }
+  try { return withCors(await handler({ request, env, ctx, url, requestId }), origin); }
   catch (err) {
     console.error(JSON.stringify({ level: 'error', requestId, msg: err instanceof Error ? err.message : 'unknown' }));
     return errorResponse(500, 'internal_error', 'Something went wrong.', requestId);

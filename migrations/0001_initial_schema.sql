@@ -82,7 +82,7 @@ CREATE TABLE otp_challenges (
   id                  TEXT PRIMARY KEY,
   mobile_e164         TEXT NOT NULL,
   purpose             TEXT NOT NULL DEFAULT 'LOGIN' CHECK (purpose IN ('LOGIN','REGISTER')),
-  code_hmac           TEXT NOT NULL,                    -- HMAC-SHA256(server secret, mobile|code). Plain OTP is never stored.
+  code_hmac           TEXT NOT NULL,                    -- HMAC binding to the provider request; plaintext OTP is never stored.
   expires_at          TEXT NOT NULL,
   attempts            INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
   max_attempts        INTEGER NOT NULL DEFAULT 5 CHECK (max_attempts > 0),
