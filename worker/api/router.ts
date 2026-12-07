@@ -101,7 +101,7 @@ export async function handleApi(request: Request, env: Env, ctx: ExecutionContex
       ? errorResponse(405, 'method_not_allowed', 'Method not allowed.', requestId)
       : errorResponse(404, 'not_found', 'Not found.', requestId);
   }
-  try { return await handler({ request, env, ctx, url, requestId }); }
+  try { return withCors(await handler({ request, env, ctx, url, requestId }), origin); }
   catch (err) {
     console.error(JSON.stringify({ level: 'error', requestId, msg: err instanceof Error ? err.message : 'unknown' }));
     return errorResponse(500, 'internal_error', 'Something went wrong.', requestId);
