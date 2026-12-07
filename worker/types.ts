@@ -23,7 +23,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
   SESSION_SECRET?: string;
   OTP_HMAC_SECRET?: string;
-  SMS_PROVIDER_API_KEY?: string;\n  MSG91_AUTHKEY?: string;\n  MSG91_TEMPLATE_ID?: string;
+  SMS_PROVIDER_API_KEY?: string;
+  MSG91_AUTHKEY?: string;
+  MSG91_TEMPLATE_ID?: string;
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
