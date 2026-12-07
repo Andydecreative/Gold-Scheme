@@ -65,7 +65,7 @@ function cookieValue(request: Request, name: string): string | null {
 }
 
 export async function requestCustomerOtp(request: Request, env: Env, requestId: string): Promise<Response> {
-  const otpSecret = secret(env, env.OTP_HMAC_SECRET);
+  const otpSecret = secret(env, env.OTP_HMAC_SECRET || env.TEST_CUSTOMER_OTP);
   if ((!isOtpTest(env) && (env.AUTH_PROVIDER !== 'sms' || !env.MSG91_AUTHKEY || !env.MSG91_TEMPLATE_ID || !otpSecret || !env.TURNSTILE_SECRET_KEY)) || !otpSecret || (isFixedTest(env) && (!testMobile(env) || !testOtp(env)))) {
     return errorResponse(503, 'auth_unavailable', 'Sign-in is temporarily unavailable.', requestId);
   }
