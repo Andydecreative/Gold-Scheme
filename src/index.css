@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
-/* Palette from the brief. `gold-deep` is a darker derivative used ONLY for gold-coloured text on light
-   backgrounds, because #C5A46D on ivory is below WCAG AA contrast. */
+/* Sri Adhilakshmi Jewellers brand palette. */
 @theme {
-  --color-gold: #C5A46D;
-  --color-gold-deep: #7A5C26;
-  --color-charcoal: #202020;
+  --color-green: #155B46;
+  --color-green-deep: #104333;
+  --color-gold: #C6A13D;
+  --color-gold-deep: #98752C;
+  --color-charcoal: #29251F;
   --color-ivory: #F8F5EF;
   --color-beige: #E9DFC9;
 
