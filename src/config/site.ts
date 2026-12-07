@@ -5,8 +5,8 @@
  * Do not add claims (history, awards, certifications) that the business has not confirmed.
  */
 export const siteConfig = {
-  brandName: 'XXX', // TODO: replace with the final brand name
-  productName: 'Gold Savings & Management Platform',
+  brandName: 'Sri Adhilakshmi Jewellers',
+  productName: 'Gold Savings Scheme',
   contact: {
     phone: '[Phone number]',
     email: '[Email address]',
