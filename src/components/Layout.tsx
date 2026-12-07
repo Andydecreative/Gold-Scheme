@@ -89,9 +89,11 @@ function Footer() {
         <div>
           <h2 className="mb-3 font-serif text-lg text-ivory">Contact</h2>
           <ul className={col}>
-            <li><Editable value={contact.phone} /></li>
+            <li><a className={a} href={`tel:${contact.phoneTel}`}>{contact.phone}</a></li>
+            <li><a className={a} href={contact.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp: {contact.whatsappDisplay}</a></li>
+            <li><a className={a} href={contact.mapsUrl} target="_blank" rel="noreferrer">View showroom on Google Maps</a></li>
             <li><Editable value={contact.email} /></li>
-            <li><Editable value={contact.address} /></li>
+            <li>{contact.address}</li>
           </ul>
         </div>
       </Container>
