@@ -1,5 +1,5 @@
 import type { Env } from '../types';
-import { errorResponse, json } from '../lib/http';
+import { errorResponse, json } from '../lib/http';\nimport { logoutCustomer, requestCustomerOtp, verifyCustomerOtp } from '../auth/customer';
 
 export interface RequestContext {
   request: Request;
