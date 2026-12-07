@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className="text-3xl sm:text-4xl">About {b}</h2>
           <div className="max-w-2xl space-y-4 text-charcoal/80">
-            <p><Editable value={`[Brand introduction to be provided by ${b}. Describe the jewellery business in your own words.]`} /></p>
+            <p>{b} brings its gold savings scheme online with a clear way to follow contributions, gold credits and payment history. Choose a scheme and gold purity that suit your plans, then keep track of each recorded gram in your member account.</p>
             <p>
               This platform lets {b} customers join gold savings schemes, pay securely, and see their gold balance and
               payment history at any time. <Link to="/about" className="text-gold-deep underline underline-offset-4">Read more about {b}</Link>
