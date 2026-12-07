@@ -7,6 +7,7 @@
 export const siteConfig = {
   brandName: 'Sri Adhilakshmi Jewellers',
   productName: 'Gold Savings Scheme',
+  tagline: 'Gold savings, thoughtfully recorded.',
   contact: {
     phone: '[Phone number]',
     email: '[Email address]',
