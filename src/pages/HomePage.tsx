@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className="text-3xl sm:text-4xl">About {b}</h2>
           <div className="max-w-2xl space-y-4 text-charcoal/80">
-            <p>{b} brings its gold savings scheme online with a clear way to follow contributions, gold credits and payment history. Choose a scheme and gold purity that suit your plans, then keep track of each recorded gram in your member account.</p>
+            <p>Founded by P. A. Naidu Garu, {b} brings over 30 years of trust, tradition and a passion for fine jewellery craftsmanship. Discover traditional and contemporary designs, thoughtful quality and personalised service, alongside a convenient way to follow your gold savings contributions and recorded gold credits.</p>
             <p>
               This platform lets {b} customers join gold savings schemes, pay securely, and see their gold balance and
               payment history at any time. <Link to="/about" className="text-gold-deep underline underline-offset-4">Read more about {b}</Link>
