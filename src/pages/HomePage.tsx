@@ -154,18 +154,6 @@ export default function HomePage() {
           <FaqList items={faqs.slice(0, 5)} />
         </div>
       </Section>
-
-      {/* Contact */}
-      <Section tone="white">
-        <h2 className="text-3xl sm:text-4xl">Visit or contact us</h2>
-        <dl className="mt-8 grid gap-6 text-charcoal/80 sm:grid-cols-2 lg:grid-cols-3">
-          <div><dt className="text-sm text-charcoal/60">Phone</dt><dd className="mt-1"><a className="underline decoration-beige underline-offset-4 hover:text-gold-deep" href={`tel:${siteConfig.contact.phoneTel}`}>{siteConfig.contact.phone}</a></dd></div>
-          <div><dt className="text-sm text-charcoal/60">WhatsApp</dt><dd className="mt-1"><a className="underline decoration-beige underline-offset-4 hover:text-gold-deep" href={siteConfig.contact.whatsappUrl} target="_blank" rel="noreferrer">Chat with us · {siteConfig.contact.whatsappDisplay}</a></dd></div>
-          {siteConfig.contact.locations.map((location) => <div key={location.name}><dt className="text-sm text-charcoal/60">{location.name}</dt><dd className="mt-1">{location.address}<a className="mt-2 inline-block text-gold-deep underline underline-offset-4" href={location.mapsUrl} target="_blank" rel="noreferrer">Get directions on Google Maps</a></dd></div>)}
-          
-          <div><dt className="text-sm text-charcoal/60">Hours</dt><dd className="mt-1"><Editable value={siteConfig.contact.hours} /></dd></div>
-        </dl>
-      </Section>
     </>
   );
 }
