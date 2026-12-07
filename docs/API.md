@@ -1,25 +1,37 @@
-# API reference
+# API contract
 
-Base path: `/api`. All responses are JSON with `Cache-Control: no-store`.
-Errors use one envelope: `{ "error": { "code": string, "message": string, "requestId": string } }`.
+Base path: `/api`. Responses are JSON. Errors use `{ "error": { "code": "...", "message": "...", "requestId": "..." } }`.
+The API is served by the Cloudflare Worker; GitHub Pages currently hosts only the static frontend.
 
-## Implemented (Milestone 1)
+## Available endpoints
 
-### `GET /api/health`
-Liveness + D1 connectivity. Public. Never returns internals.
-`200 { "status": "ok" | "degraded", "environment": "development|staging|production", "database": "ok|unavailable" }`
+### GET /health
+Operational check. Returns service status, environment and D1 availability.
 
-## Reserved (return `501 not_implemented` until Milestone 2)
+### GET /public/schemes
+Returns only schemes marked available whose active date window includes the current server time, and the latest published version for each. Draft and retired versions are excluded. Money fields are integer paise.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/auth/otp/request` | Request a customer login OTP (Turnstile + rate limited) |
-| POST | `/api/auth/otp/verify` | Verify OTP, create session cookie |
-| POST | `/api/auth/logout` | Revoke session |
-| POST | `/api/admin/auth/login` | Staff password + TOTP login |
+### GET /public/rates
+Returns the latest approved business rate for each purity whose effective time has arrived. Values are integer paise per gram. The response is marked `purpose: DISPLAY_ONLY`.
 
-## Global behaviour
-* Unknown route: `404 not_found`. Known path, wrong method: `405 method_not_allowed`.
-* If `AUTH_PROVIDER=mock` is configured outside `ENVIRONMENT=development`, **every** API request fails closed with `500 misconfigured`.
+**Important:** A displayed rate is not a payment quote or a rate lock. The payment-credit service must independently select and snapshot an approved rate at the correct confirmation/approval moment, then create the payment and gold-ledger credit atomically. A third-party benchmark must never directly credit customer gold.
 
-Every new endpoint must be added to this file in the same commit that introduces it.
+## Planned but disabled endpoints
+
+- `POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/logout`
+- Customer profile, enrolment and ledger endpoints
+- Staff/admin scheme and rate management endpoints
+- Payment order creation, gateway webhook verification and offline-payment approval
+- Jewellery redemption, receipt and audit endpoints
+
+Authentication stays disabled until SMS delivery, OTP HMAC, rate limits, Turnstile, secure sessions, CSRF protection and role checks are implemented and tested. Do not enable mock OTP outside local development.
+
+## Financial conventions
+
+- Money: integer paise.
+- Gold quantity: integer micrograms.
+- Rates: integer paise per gram.
+- Gold balances are derived from the append-only ledger.
+- Payment webhook processing must be idempotent.
+- Offline payments require maker-checker approval.
+- Scheme enrolments retain the exact immutable terms version accepted at enrolment.
