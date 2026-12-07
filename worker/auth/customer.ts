@@ -6,6 +6,13 @@ const OTP_TTL_MINUTES = 5;
 const OTP_MAX_ATTEMPTS = 5;
 const SESSION_TTL_DAYS = 7;
 const DEV_MOCK_OTP = '123456';
+
+function isFixedTest(env: Env): boolean {
+  return env.ENVIRONMENT === 'staging' && env.AUTH_PROVIDER === 'test';
+}
+function isOtpTest(env: Env): boolean { return isMock(env) || isFixedTest(env); }
+function testMobile(env: Env): string { return env.TEST_CUSTOMER_MOBILE || ''; }
+function testOtp(env: Env): string { return env.TEST_CUSTOMER_OTP || ''; }
 const DEV_SECRET = 'local-development-only-not-for-deployment';
 
 function isMock(env: Env): boolean {
@@ -37,7 +44,7 @@ async function bodyJson(request: Request): Promise<Record<string, unknown> | nul
   } catch { return null; }
 }
 async function verifyTurnstile(token: unknown, request: Request, env: Env): Promise<boolean> {
-  if (isMock(env)) return true;
+  if (isMock(env) || isFixedTest(env)) return true;
   if (typeof token !== 'string' || !token || !env.TURNSTILE_SECRET_KEY) return false;
   const form = new FormData();
   form.set('secret', env.TURNSTILE_SECRET_KEY);
@@ -58,12 +65,13 @@ function cookieValue(request: Request, name: string): string | null {
 }
 
 export async function requestCustomerOtp(request: Request, env: Env, requestId: string): Promise<Response> {
-  const otpSecret = secret(env, env.OTP_HMAC_SECRET);
-  if ((!isMock(env) && (env.AUTH_PROVIDER !== 'sms' || !env.MSG91_AUTHKEY || !env.MSG91_TEMPLATE_ID || !otpSecret || !env.TURNSTILE_SECRET_KEY)) || !otpSecret) {
+  const otpSecret = secret(env, env.OTP_HMAC_SECRET || env.TEST_CUSTOMER_OTP);
+  if ((!isOtpTest(env) && (env.AUTH_PROVIDER !== 'sms' || !env.MSG91_AUTHKEY || !env.MSG91_TEMPLATE_ID || !otpSecret || !env.TURNSTILE_SECRET_KEY)) || !otpSecret || (isFixedTest(env) && (!testMobile(env) || !testOtp(env)))) {
     return errorResponse(503, 'auth_unavailable', 'Sign-in is temporarily unavailable.', requestId);
   }
   const body = await bodyJson(request);
   if (!body || !validMobile(body.mobile)) return errorResponse(400, 'invalid_request', 'Enter a valid Indian mobile number.', requestId);
+  if (isFixedTest(env) && body.mobile !== testMobile(env)) return errorResponse(404, 'account_not_found', 'No test account is available for this mobile number.', requestId);
   if (!await verifyTurnstile(body.turnstileToken, request, env)) return errorResponse(400, 'verification_required', 'Complete the security check and try again.', requestId);
 
   const ipHash = await sha256(request.headers.get('CF-Connecting-IP') || 'local-development');
@@ -74,8 +82,8 @@ export async function requestCustomerOtp(request: Request, env: Env, requestId: 
   `).bind(body.mobile, ipHash).first<{ total: number }>();
   if ((recent?.total ?? 0) >= 5) return errorResponse(429, 'rate_limited', 'Too many requests. Please try again later.', requestId);
 
-  let providerRequestId = 'development-mock';
-  if (!isMock(env)) {
+  let providerRequestId = isMock(env) ? 'development-mock' : 'fixed-test';
+  if (!isOtpTest(env)) {
     try { providerRequestId = await sendMsg91Otp(env, body.mobile); }
     catch {
       console.error(JSON.stringify({ level: 'error', requestId, msg: 'OTP provider request failed' }));
@@ -84,8 +92,8 @@ export async function requestCustomerOtp(request: Request, env: Env, requestId: 
   }
   const challengeId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000).toISOString();
-  const provider = isMock(env) ? 'MOCK' : 'MSG91';
-  const binding = await hmac(isMock(env) ? `${body.mobile}|${DEV_MOCK_OTP}` : `${body.mobile}|${providerRequestId}`, otpSecret);
+  const provider = isMock(env) ? 'MOCK' : isFixedTest(env) ? 'TEST' : 'MSG91';
+  const binding = await hmac(isMock(env) ? `${body.mobile}|${DEV_MOCK_OTP}` : isFixedTest(env) ? `${body.mobile}|${testOtp(env)}` : `${body.mobile}|${providerRequestId}`, otpSecret);
   await env.DB.prepare(`
     INSERT INTO otp_challenges (id, mobile_e164, purpose, code_hmac, expires_at, max_attempts, request_ip_hash, provider, provider_message_id)
     VALUES (?, ?, 'LOGIN', ?, ?, ?, ?, ?, ?)
@@ -95,15 +103,15 @@ export async function requestCustomerOtp(request: Request, env: Env, requestId: 
 
 export async function verifyCustomerOtp(request: Request, env: Env, requestId: string): Promise<Response> {
   const sessionSecret = secret(env, env.SESSION_SECRET);
-  const otpSecret = secret(env, env.OTP_HMAC_SECRET);
-  if (!sessionSecret || !otpSecret || (!isMock(env) && (env.AUTH_PROVIDER !== 'sms' || !env.MSG91_AUTHKEY))) {
+  const otpSecret = secret(env, env.OTP_HMAC_SECRET || env.TEST_CUSTOMER_OTP);
+  if (!sessionSecret || !otpSecret || (!isOtpTest(env) && (env.AUTH_PROVIDER !== 'sms' || !env.MSG91_AUTHKEY)) || (isFixedTest(env) && (!testMobile(env) || !testOtp(env)))) {
     return errorResponse(503, 'auth_unavailable', 'Sign-in is temporarily unavailable.', requestId);
   }
   const body = await bodyJson(request);
   if (!body || !validMobile(body.mobile) || typeof body.challengeId !== 'string' || typeof body.otp !== 'string' || !/^\d{6}$/.test(body.otp)) {
     return errorResponse(400, 'invalid_request', 'Enter your mobile number and six-digit code.', requestId);
   }
-  const provider = isMock(env) ? 'MOCK' : 'MSG91';
+  const provider = isMock(env) ? 'MOCK' : isFixedTest(env) ? 'TEST' : 'MSG91';
   const challenge = await env.DB.prepare(`
     SELECT id, code_hmac, expires_at, attempts, max_attempts, consumed_at, provider_message_id
       FROM otp_challenges WHERE id = ? AND mobile_e164 = ? AND purpose = 'LOGIN' AND provider = ?
@@ -115,9 +123,10 @@ export async function verifyCustomerOtp(request: Request, env: Env, requestId: s
   if ((attempt.meta?.changes ?? 0) !== 1) return errorResponse(400, 'invalid_or_expired_code', 'The code is invalid or expired. Request a new one.', requestId);
 
   let verified = false;
-  if (isMock(env)) {
-    const expected = await hmac(`${body.mobile}|${DEV_MOCK_OTP}`, otpSecret);
-    verified = body.otp === DEV_MOCK_OTP && expected === challenge.code_hmac;
+  if (isOtpTest(env)) {
+    const expectedOtp = isMock(env) ? DEV_MOCK_OTP : testOtp(env);
+    const expected = await hmac(`${body.mobile}|${expectedOtp}`, otpSecret);
+    verified = body.mobile === (isMock(env) ? body.mobile : testMobile(env)) && body.otp === expectedOtp && expected === challenge.code_hmac;
   } else {
     try { verified = await verifyMsg91Otp(env, body.mobile, body.otp); }
     catch { return errorResponse(502, 'verification_unavailable', 'We could not verify the code. Please try again.', requestId); }
