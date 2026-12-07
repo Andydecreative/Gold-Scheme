@@ -8,14 +8,20 @@ import { apiRequest, getApiError } from '../lib/api';
 
 function Shell({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-5 py-16">
-      <BrandMark className="h-10 w-10" />
-      <h1 className="mt-6 text-4xl">{title}</h1>
-      <div className="mt-5 flex gap-3 rounded-sm border border-beige bg-white p-4 text-[0.95rem] text-charcoal/80" role="status">
-        <Lock size={20} className="mt-0.5 shrink-0 text-gold-deep" aria-hidden="true" />
-        <p>{note}</p>
+    <div className="relative isolate overflow-hidden bg-ivory py-14 sm:py-20">
+      <div aria-hidden="true" className="absolute -right-24 top-0 h-80 w-80 rounded-full border border-gold/25" />
+      <div aria-hidden="true" className="absolute -right-12 top-12 h-56 w-56 rounded-full border border-gold/15" />
+      <div className="relative mx-auto w-full max-w-lg px-5">
+        <div className="border border-gold/35 bg-white p-7 shadow-[0_24px_70px_rgba(41,37,31,0.08)] sm:p-10">
+          <div className="flex items-center gap-4"><BrandMark className="h-14 w-14" /><div><p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gold-deep">{siteConfig.productName}</p><p className="mt-1 font-serif text-lg text-green-deep">{siteConfig.brandName}</p></div></div>
+          <div className="mt-9 border-t border-beige pt-7"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep">Member access</p><h1 className="mt-2 text-4xl text-green-deep">{title}</h1></div>
+          <div className="mt-5 flex gap-3 border-l-2 border-gold bg-ivory p-4 text-[0.95rem] text-charcoal/75" role="status">
+            <Lock size={20} className="mt-0.5 shrink-0 text-gold-deep" aria-hidden="true" />
+            <p>{note}</p>
+          </div>
+          {children}
+        </div>
       </div>
-      {children}
     </div>
   );
 }
