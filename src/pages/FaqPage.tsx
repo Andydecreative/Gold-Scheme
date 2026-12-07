@@ -5,7 +5,7 @@ import { PageHeader, Section } from '../components/Section';
 import { usePageTitle } from '../lib/usePageTitle';
 
 export function FaqList({items}:{items:FaqItem[]}) {
-  return <div className="divide-y divide-beige border-y border-beige">{items.map((f,i)=><details key={f.question} className="group py-1"><summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-left font-serif text-xl text-green-deep marker:hidden [&::-webkit-details-marker]:hidden"><span>{f.question}</span><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold-deep transition-transform group-open:rotate-180"><ChevronDown size={17}/></span></summary><p className="max-w-3xl pb-6 pr-12 text-[0.95rem] leading-7 text-charcoal/70">{f.answer}</p></details>)}</div>;
+  return <div className="divide-y divide-beige border-y border-beige">{items.map(f=><details key={f.question} className="group py-1"><summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-left font-serif text-xl text-green-deep marker:hidden [&::-webkit-details-marker]:hidden"><span>{f.question}</span><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold-deep transition-transform group-open:rotate-180"><ChevronDown size={17}/></span></summary><p className="max-w-3xl pb-6 pr-12 text-[0.95rem] leading-7 text-charcoal/70">{f.answer}</p></details>)}</div>;
 }
 export default function FaqPage() {
   usePageTitle('Frequently asked questions');
