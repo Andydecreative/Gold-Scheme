@@ -1,11 +1,11 @@
-# Firebase phone authentication implementation plan
+# Firebase Google sign-in implementation plan
 
 This plan implements the approved direction in small, reviewable pull requests. It does not enable live authentication or payments automatically.
 
 ## Phase 0 — Architecture and prerequisites
 
 - [x] Record Firebase + Cloudflare trust boundaries and rollout decision.
-- [x] Define customer-only mobile OTP; keep staff/admin auth separate.
+- [x] Define customer-only Google sign-in; keep staff/admin auth separate.
 - [ ] Create development/staging and production Firebase projects.
 - [ ] Confirm the production custom domain and preferred same-origin SPA/API hosting.
 - [ ] Confirm whether existing staging customer records are to be linked or treated as test-only.
@@ -14,16 +14,16 @@ This plan implements the approved direction in small, reviewable pull requests. 
 
 - Add the Firebase Web SDK and typed environment configuration.
 - Initialise Firebase only when the public app configuration is complete; fail closed with a clear setup message otherwise.
-- Build a reusable phone-auth service using `RecaptchaVerifier`, `signInWithPhoneNumber` and `ConfirmationResult.confirm`.
-- Add resend cooldown, OTP input UX, reCAPTCHA reset on provider errors, accessible error states and reduced-motion-friendly UI.
-- Keep phone numbers in E.164 format (+91 for the initial Indian market).
+- Build a reusable Google-auth service using Firebase Google provider using `GoogleAuthProvider` and `signInWithPopup` or `signInWithRedirect`.
+- Add OAuth popup/redirect handling, cancellation and provider error UX, accessible error states and reduced-motion-friendly UI.
+- Collect mobile number only if needed for customer operations; do not treat Google sign-in as mobile verification.
 - Add local Firebase Auth emulator/test configuration only for development; never use test bypasses in staging/production.
 
 ## Phase 2 — Worker Firebase token exchange
 
 - Add a Firebase project ID configuration per Worker environment.
 - Add an edge-compatible JWT verification dependency/implementation using Web Crypto and Google's Secure Token public certificates.
-- Verify RS256 signature, key ID, audience, issuer, expiry, issued-at, auth time, UID and verified phone claim.
+- Verify RS256 signature, key ID, audience, issuer, expiry, issued-at, auth time, UID and verified email claim.
 - Cache certificate material according to upstream cache headers and test key rotation.
 - Add `POST /api/auth/firebase/session` to exchange verified identity for an opaque D1 application session.
 - Preserve `GET /api/auth/me`, logout, CSRF, cookie hashing and revocation.
@@ -47,7 +47,7 @@ This plan implements the approved direction in small, reviewable pull requests. 
 
 ## Phase 5 — Staging validation and cutover
 
-- Configure Firebase authorized domains, India-only SMS region policy, billing, reCAPTCHA and staging secrets.
+- Configure Firebase authorized domains, India-only Google provider enablement and OAuth authorised domains and staging secrets.
 - Test the full security matrix in the architecture decision record.
 - Compare SMS delivery/cost and abuse telemetry.
 - Migrate/link existing test identities in a controlled manner.
