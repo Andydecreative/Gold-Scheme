@@ -47,7 +47,7 @@ export default function HomePage() {
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-green-deep via-green-deep/90 to-green-deep/30" />
         <Container className="grid min-h-[590px] items-center gap-12 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl motion-enter">
             <p className="mb-6 text-xs font-semibold uppercase tracking-[0.28em] text-gold">Sri Adhilakshmi Jewellers · Gold Savings Scheme</p>
             <h1 className="font-serif text-5xl leading-[1.04] sm:text-6xl lg:text-7xl">A little saved today.<br /><span className="text-gold">A golden tomorrow.</span></h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-ivory/85 sm:text-lg">Make your plans for gold feel closer. Choose a savings scheme, contribute in rupees and follow every confirmed gold credit in grams.</p>
@@ -60,7 +60,7 @@ export default function HomePage() {
               <span className="inline-flex items-center gap-2"><Gem size={16} className="text-gold" /> 22K & 24K options</span>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-md lg:ml-auto">
+          <div className="mx-auto w-full max-w-md motion-enter-delay lg:ml-auto">
             <div className="border border-gold/50 bg-green-deep/85 p-5 shadow-2xl backdrop-blur-sm sm:p-7">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Plan your gold savings</p>
               <h2 className="mt-3 font-serif text-3xl text-ivory">See what your contribution could mean.</h2>
