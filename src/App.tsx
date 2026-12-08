@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { PublicLayout } from './components/Layout';
 import HomePage from './pages/HomePage';
+import CataloguePage from './pages/CataloguePage';
 import AboutPage from './pages/AboutPage';
 import SchemesPage from './pages/SchemesPage';
 import SchemeDetailPage from './pages/SchemeDetailPage';
@@ -16,6 +17,7 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="catalogue" element={<CataloguePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="schemes" element={<SchemesPage />} />
         <Route path="schemes/:slug" element={<SchemeDetailPage />} />
