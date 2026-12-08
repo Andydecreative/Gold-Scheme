@@ -1,4 +1,4 @@
-import { ArrowRight, Gem, Heart, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader, Section } from '../components/Section';
