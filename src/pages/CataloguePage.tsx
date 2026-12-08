@@ -1,7 +1,7 @@
 import { ArrowRight, Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PageHeader, Section } from '../components/Section';
+import { Section } from '../components/Section';
 import { Container } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 
