@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BadgeCheck, BookOpenCheck, CalendarDays, Coins, CreditCard,
+  ArrowRight, BadgeCheck, CalendarDays, Coins,
   Gem, ShieldCheck, Sparkles, Wallet,
 } from 'lucide-react';
 import { siteConfig } from '../config/site';
@@ -126,7 +126,7 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.23em] text-gold">The Adhilakshmi experience</p>
             <h2 className="mt-4 font-serif text-4xl leading-tight text-ivory sm:text-5xl">Every gram has a story. Know yours.</h2>
             <p className="mt-5 leading-8 text-ivory/70">A clear record of your confirmed payments and gold credits helps you follow your savings journey, one contribution at a time.</p>
-            <ButtonLink to="/how-it-works" variant="onDark" className="mt-8">Explore how it works</ButtonLink>
+            <div className="mt-8"><ButtonLink to="/how-it-works" variant="onDark">Explore how it works</ButtonLink></div>
           </div>
           <div className="grid gap-px bg-gold/25 sm:grid-cols-2">
             {highlights.map(({icon:Icon,title,text},i)=><div key={title} className="bg-green-deep p-7 sm:p-8"><span className="text-gold"><Icon size={27}/></span><p className="mt-5 font-serif text-2xl text-ivory">{title}</p><p className="mt-2 text-sm leading-6 text-ivory/65">{text}</p></div>)}
