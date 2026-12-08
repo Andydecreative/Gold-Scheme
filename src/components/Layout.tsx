@@ -60,16 +60,6 @@ function Footer() {
           <p className="mt-5 max-w-xs text-sm leading-7 text-ivory/65">
             A legacy of trust, fine craftsmanship and thoughtful service. Discover gold savings with Sri Adhilakshmi Jewellers.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={`tel:${contact.phoneTel}`} aria-label={`Call ${contact.phone}`}
-              className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm text-ivory transition-colors hover:bg-green hover:text-white">
-              <Phone size={16} /> Call showroom
-            </a>
-            <a href={contact.whatsappUrl} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-medium text-green-deep transition-colors hover:bg-ivory">
-              <MessageCircle size={16} /> WhatsApp
-            </a>
-          </div>
         </div>
 
         <div>
@@ -92,13 +82,17 @@ function Footer() {
 
         <div>
           <h2 className={heading}>Get in touch</h2>
+          <div className="mb-6 flex flex-wrap gap-3">
+            <a href={`tel:${contact.phoneTel}`} aria-label={`Call ${contact.phone}`}
+              className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-sm text-ivory transition-colors hover:bg-green hover:text-white">
+              <Phone size={16} /> Call showroom
+            </a>
+            <a href={contact.whatsappUrl} target="_blank" rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-medium text-green-deep transition-colors hover:bg-ivory">
+              <MessageCircle size={16} /> WhatsApp
+            </a>
+          </div>
           <div className="space-y-4">
-            <a href={`tel:${contact.phoneTel}`} className="flex items-center gap-3 text-sm text-ivory/80 hover:text-gold">
-              <Phone size={17} className="shrink-0 text-gold" /><span>{contact.phone}</span>
-            </a>
-            <a href={contact.whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-sm text-ivory/80 hover:text-gold">
-              <MessageCircle size={17} className="shrink-0 text-gold" /><span>{contact.whatsappDisplay}</span>
-            </a>
             {contact.locations.map((location) => (
               <div key={location.name} className="flex gap-3 text-sm leading-6 text-ivory/70">
                 <MapPin size={17} className="mt-1 shrink-0 text-gold" />
