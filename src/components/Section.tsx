@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Container } from './Layout';
+import { ScrollReveal } from './ScrollReveal';
 
 const tones = { ivory: 'bg-ivory', white: 'bg-white', green: 'bg-green-deep text-ivory', charcoal: 'bg-green-deep text-ivory' } as const;
 export function Section({ tone = 'ivory', id, children }: { tone?: keyof typeof tones; id?: string; children: ReactNode }) {
-  return <section id={id} className={`${tones[tone]} py-16 sm:py-24`}><Container>{children}</Container></section>;
+  return <section id={id} className={`${tones[tone]} py-16 sm:py-24`}><Container><ScrollReveal>{children}</ScrollReveal></Container></section>;
 }
 export function PageHeader({ title, intro }: { title: string; intro?: string }) {
   return (
