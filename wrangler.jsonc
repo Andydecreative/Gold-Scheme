@@ -95,7 +95,8 @@
       "vars": {
         "ENVIRONMENT": "production",
         "APP_ORIGIN": "https://REPLACE_WITH_PRODUCTION_HOSTNAME",
-        "AUTH_PROVIDER": "sms",
+        "AUTH_PROVIDER": "google",
+        "FIREBASE_PROJECT_ID": "sri-adhilakshmi-jewellers",
         "TURNSTILE_SITE_KEY": "REPLACE_WITH_PRODUCTION_TURNSTILE_SITE_KEY"
       },
       "d1_databases": [
