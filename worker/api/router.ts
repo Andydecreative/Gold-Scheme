@@ -1,6 +1,7 @@
 import type { Env } from '../types';
 import { errorResponse, json } from '../lib/http';
 import { currentCustomer, logoutCustomer, requestCustomerOtp, verifyCustomerOtp } from '../auth/customer';
+import { exchangeFirebaseSession } from '../auth/firebase';
 
 export interface RequestContext {
   request: Request;
@@ -47,6 +48,7 @@ routes.set('GET /api/public/rates', async ({ env }) => {
   return json({ rates: result.results, asOf: now, purpose: 'DISPLAY_ONLY' });
 });
 
+routes.set('POST /api/auth/firebase/session', ({ request, env, requestId }) => exchangeFirebaseSession(request, env, requestId));
 routes.set('GET /api/auth/me', ({ request, env, requestId }) => currentCustomer(request, env, requestId));
 routes.set('POST /api/auth/otp/request', ({ request, env, requestId }) => requestCustomerOtp(request, env, requestId));
 routes.set('POST /api/auth/otp/verify', ({ request, env, requestId }) => verifyCustomerOtp(request, env, requestId));
@@ -57,8 +59,8 @@ routes.set('POST /api/admin/auth/login', ({ requestId }) =>
 function configProblem(env: Env): string | null {
   if (env.AUTH_PROVIDER === 'mock' && env.ENVIRONMENT !== 'development') return 'mock authentication provider is not permitted outside development';
   if (env.AUTH_PROVIDER === 'test' && (env.ENVIRONMENT !== 'staging' || !env.TEST_CUSTOMER_MOBILE || !env.TEST_CUSTOMER_OTP)) return 'fixed OTP authentication is permitted only on configured staging';
-  if (env.ENVIRONMENT === 'production' && env.AUTH_PROVIDER !== 'sms') return 'production requires the SMS provider';
-  if (env.ENVIRONMENT === 'staging' && env.AUTH_PROVIDER !== 'sms' && env.AUTH_PROVIDER !== 'test') return 'staging requires SMS or explicitly configured fixed test authentication';
+  if (env.ENVIRONMENT === 'production' && env.AUTH_PROVIDER !== 'google') return 'production requires Firebase Google authentication';
+  if (env.ENVIRONMENT === 'staging' && env.AUTH_PROVIDER !== 'google' && env.AUTH_PROVIDER !== 'sms' && env.AUTH_PROVIDER !== 'test') return 'staging requires Google, SMS or explicitly configured fixed test authentication';
   return null;
 }
 function withCors(response: Response, origin: string | null): Response {
