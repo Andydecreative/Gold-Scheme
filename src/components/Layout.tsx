@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { MapPin, Menu, MessageCircle, Phone, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import { Wordmark } from './Brand';
-import { ButtonLink } from './Button';
 import { Editable } from './Editable';
 
 const nav = [
