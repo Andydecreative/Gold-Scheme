@@ -62,7 +62,7 @@
     "staging": {
       "vars": {
         "ENVIRONMENT": "staging",
-        "APP_ORIGIN": "https://REPLACE_WITH_STAGING_HOSTNAME",
+        "APP_ORIGIN": "https://gold-scheme-staging.studio-andydecreative.workers.dev",
         "AUTH_PROVIDER": "google",
         "FIREBASE_PROJECT_ID": "sri-adhilakshmi-jewellers",
         "TEST_CUSTOMER_MOBILE": "REPLACE_WITH_TEST_CUSTOMER_E164",
