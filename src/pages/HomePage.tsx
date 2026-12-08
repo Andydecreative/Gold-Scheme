@@ -129,7 +129,7 @@ export default function HomePage() {
             <div className="mt-8"><ButtonLink to="/how-it-works" variant="onDark">Explore how it works</ButtonLink></div>
           </div>
           <div className="grid gap-px bg-gold/25 sm:grid-cols-2">
-            {highlights.map(({icon:Icon,title,text},i)=><div key={title} className="bg-green-deep p-7 sm:p-8"><span className="text-gold"><Icon size={27}/></span><p className="mt-5 font-serif text-2xl text-ivory">{title}</p><p className="mt-2 text-sm leading-6 text-ivory/65">{text}</p></div>)}
+            {highlights.map(({icon:Icon,title,text})=><div key={title} className="bg-green-deep p-7 sm:p-8"><span className="text-gold"><Icon size={27}/></span><p className="mt-5 font-serif text-2xl text-ivory">{title}</p><p className="mt-2 text-sm leading-6 text-ivory/65">{text}</p></div>)}
           </div>
         </div>
       </Section>
