@@ -1,15 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { MapPin, Menu, MessageCircle, Phone, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import { Wordmark } from './Brand';
 import { ButtonLink } from './Button';
 import { Editable } from './Editable';
 
 const nav = [
-  { to: '/schemes', label: 'Gold schemes' },
+  { to: '/catalogue', label: 'Jewellery' },
+  { to: '/schemes', label: 'Gold savings' },
   { to: '/how-it-works', label: 'How it works' },
-  { to: '/about', label: 'About us' },
+  { to: '/about', label: 'Our story' },
   { to: '/faq', label: 'FAQs' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -22,28 +23,22 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
-  const link = ({ isActive }: { isActive: boolean }) =>
-    `py-2 text-[0.95rem] transition-colors hover:text-gold ${isActive ? 'text-gold' : 'text-ivory/90'}`;
-
+  const link = ({ isActive }: { isActive: boolean }) => `border-b-2 py-4 text-xs font-semibold uppercase tracking-[0.13em] transition-colors hover:border-gold hover:text-green-deep ${isActive ? 'border-gold text-green-deep' : 'border-transparent text-charcoal/75'}`;
   return (
-    <header className="border-b border-gold/25 bg-green-deep">
-      <Container className="flex h-20 items-center justify-between">
-        <Wordmark onDark />
-        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
-          {nav.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
-          <ButtonLink to="/login" variant="onDark">Customer login</ButtonLink>
-        </nav>
-        <button type="button" className="rounded-sm p-2 text-ivory lg:hidden" aria-expanded={open}
-          aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((v) => !v)}>
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+    <header className="sticky top-0 z-40 bg-white shadow-[0_2px_18px_rgba(30,35,30,0.06)]">
+      <div className="border-b border-beige bg-green-deep text-center text-[10px] font-medium uppercase tracking-[0.2em] text-ivory sm:text-xs"><Container className="py-2">Sri Adhilakshmi Jewellers · A legacy of trust and craftsmanship</Container></div>
+      <Container className="flex h-[76px] items-center justify-between gap-4">
+        <Link to="/" aria-label="Sri Adhilakshmi Jewellers home" className="shrink-0"><Wordmark /></Link>
+        <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-7 lg:flex xl:gap-9">{nav.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
+        <div className="flex items-center gap-2 text-green-deep">
+          <Link to="/catalogue" aria-label="Search jewellery" className="hidden rounded-full p-2 hover:bg-ivory sm:inline-flex"><Search size={19}/></Link>
+          <Link to="/login" aria-label="Customer account" className="rounded-full p-2 hover:bg-ivory"><UserRound size={19}/></Link>
+          <Link to="/catalogue" aria-label="Jewellery catalogue" className="rounded-full p-2 hover:bg-ivory"><ShoppingBag size={19}/></Link>
+          <button type="button" className="rounded-sm p-2 lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((v) => !v)}>{open ? <X size={23}/> : <Menu size={23}/>}</button>
+        </div>
       </Container>
-      {open && <nav id="mobile-nav" aria-label="Main" className="border-t border-gold/25 bg-green-deep text-ivory lg:hidden">
-        <Container className="flex flex-col gap-1 py-4">
-          {nav.map((n) => <NavLink key={n.to} to={n.to} className={(s) => `${link(s)} py-3 text-lg`}>{n.label}</NavLink>)}
-          <div className="pt-3"><ButtonLink to="/login">Customer login</ButtonLink></div>
-        </Container>
-      </nav>}
+      <div className="hidden border-t border-beige lg:block"><Container className="flex h-10 items-center justify-center gap-10 text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal/65"><Link to="/catalogue" className="hover:text-gold-deep">Shop jewellery</Link><Link to="/catalogue#collections" className="hover:text-gold-deep">Collections</Link><Link to="/schemes" className="text-gold-deep hover:text-green-deep">Gold savings scheme</Link><Link to="/contact" className="hover:text-gold-deep">Visit our showrooms</Link></Container></div>
+      {open && <nav id="mobile-nav" aria-label="Main" className="border-t border-beige bg-white lg:hidden"><Container className="flex flex-col gap-1 py-3">{nav.map((n) => <NavLink key={n.to} to={n.to} className={(s) => `${link(s)} border-0 py-3 text-sm`}>{n.label}</NavLink>)}<Link to="/login" className="py-3 text-sm font-semibold text-gold-deep">Customer login</Link></Container></nav>}
     </header>
   );
 }
